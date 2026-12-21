@@ -619,63 +619,6 @@
         }
         .capsule { min-height: 40px; padding: 0 13px; font-size: 12.5px; }
       }
-      /* ---------- orrery （星轨仪） overlay ---------- */
-      .orrery-code {
-        position: fixed; left: 26px; z-index: 6; pointer-events: none;
-        bottom: calc(62px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        padding: 13px 17px; border-radius: 14px; min-width: 232px;
-        background: rgba(10, 17, 40, 0.58); border: 1px solid rgba(169, 207, 230, 0.28);
-        -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-        font-size: 14.5px; line-height: 1.85; color: #cfe3f5; letter-spacing: 0.02em;
-        opacity: 0; transform: translateY(10px);
-        transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .orrery-code.show { opacity: 1; transform: none; }
-      .orrery-code .kw { color: #e8c98a; }
-      .orrery-code .caret {
-        display: inline-block; width: 8px; height: 15px; margin-left: 3px;
-        background: #a9cfe6; vertical-align: -2px; animation: caret-blink 0.85s steps(1) infinite;
-      }
-      @keyframes caret-blink { 50% { opacity: 0; } }
-      .orrery-copy {
-        position: fixed; right: 34px; top: 50%; transform: translateY(-50%);
-        z-index: 5; pointer-events: none; text-align: right;
-      }
-      .orrery-copy p {
-        margin: 0 0 14px; font-family: var(--serif); font-size: clamp(17px, 2.1vw, 22px);
-        letter-spacing: 0.22em; color: #e8eef7; line-height: 1.5;
-        text-shadow: 0 1px 18px rgba(0, 0, 0, 0.85);
-        opacity: 0; transform: translateY(12px);
-        transition: opacity 1.1s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .orrery-copy p:last-child { color: #e8c98a; margin-bottom: 0; }
-      .orrery-copy.show p { opacity: 1; transform: none; }
-      .orrery-copy.show p:nth-child(2) { transition-delay: 0.55s; }
-      .orrery-copy.show p:nth-child(3) { transition-delay: 1.1s; }
-      .star-blessing {
-        position: fixed; z-index: 15; pointer-events: none; max-width: min(280px, 78vw);
-        padding: 11px 16px; border-radius: 14px; text-align: center;
-        background: rgba(10, 17, 40, 0.72); border: 1px solid rgba(232, 201, 138, 0.45);
-        -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-        font-family: var(--serif); font-size: 15px; letter-spacing: 0.1em; line-height: 1.65;
-        color: #f2e7cf; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
-        opacity: 0; transform: translate(-50%, -130%) scale(0.92);
-        transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .star-blessing.show { opacity: 1; transform: translate(-50%, -130%) scale(1); }
-      @media (max-width: 760px) {
-        .orrery-code { left: 20px; font-size: 12.5px; min-width: 202px; padding: 10px 13px;
-          bottom: calc(212px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-        .orrery-copy { right: 20px; left: 20px; top: auto; transform: none; text-align: center;
-          bottom: calc(122px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-        .orrery-copy p { font-size: 16px; margin-bottom: 8px; letter-spacing: 0.18em; }
-      }
-      body.ui-hidden .orrery-copy, body.ui-hidden .orrery-code { opacity: 0 !important; }
-      @media (prefers-reduced-motion: reduce) {
-        .orrery-code .caret { animation: none; }
-        .orrery-copy p, .orrery-code, .star-blessing { transition: none; }
-      }
       /* H: hide every control for a clean screen; the title anchor stays */
       .capsules, .toolbar, .hint, .status-line, .gesture-preview, .stage-guide {
         transition: opacity 0.35s ease, visibility 0.35s ease;
@@ -752,13 +695,6 @@
       <p class="toolbar-note">照片与音乐仅保存在当前浏览器本地，不上传服务器，换设备不同步；刷新页面不会丢。</p>
     </div>
 
-    <div class="orrery-code" id="orreryCode" aria-hidden="true"><span id="orreryCodeText"></span><span class="caret"></span></div>
-    <div class="orrery-copy" id="orreryCopy" aria-hidden="true">
-      <p>我摘不下天上的星星</p>
-      <p>于是写了一段代码</p>
-      <p>把整片星空送给你</p>
-    </div>
-    <div class="star-blessing" id="starBlessing" role="status"></div>
 
 
 
@@ -5700,17 +5636,17 @@ three/build/three.module.js:
         var tgt = themeState(themeName);
 
         /* ---------------- quality tiers ----------------
-           One 231k-particle geometry; tiers switch via drawRange.
+           One 340k-particle geometry; tiers switch via drawRange.
            Particles are stratified-shuffled at build time so every
-           prefix (68k / 138k) still covers the whole tree. */
+           prefix (95k / 205k) still covers the whole tree. */
         var QUALITY = {
-          smooth:   { label: "疏", count: 68000,  dprCap: 1.0,  maxSide: 1280, gain: 1.26, starCore: 1.15,
+          smooth:   { label: "疏", count: 95000,  dprCap: 1.0,  maxSide: 1280, gain: 1.26, starCore: 1.15,
                       bloom: 0.36, bloomBurst: 0.42, softKnee: 0.35, blurPasses: 2, maxPoint: 20, exposure: 1.02,
                       burstCount: 3500, burstShots: 2, fwStars: 400, fwTrail: 3, fwRocket: 56 },
-          standard: { label: "适中", count: 138000,  dprCap: 1.25, maxSide: 1600, gain: 1.06, starCore: 1.35,
+          standard: { label: "适中", count: 205000,  dprCap: 1.25, maxSide: 1600, gain: 1.06, starCore: 1.35,
                       bloom: 0.36, bloomBurst: 0.42, softKnee: 0.35, blurPasses: 3, maxPoint: 28, exposure: 1.02,
                       burstCount: 8000, burstShots: 3, fwStars: 720, fwTrail: 4, fwRocket: 84 },
-          fine:     { label: "密", count: 231000, dprCap: 1.5,  maxSide: 1920, gain: 0.9, starCore: 1.55,
+          fine:     { label: "密", count: 340000, dprCap: 1.5,  maxSide: 1920, gain: 0.9, starCore: 1.55,
                       bloom: 0.36, bloomBurst: 0.42, softKnee: 0.35, blurPasses: 3, maxPoint: 40, exposure: 1.02,
                       burstCount: 14000, burstShots: 3, fwStars: 1150, fwTrail: 4, fwRocket: 120 }
         };
@@ -5853,8 +5789,8 @@ three/build/three.module.js:
            vertical axis. The core sits left-of-centre and a little
            high; the band is long enough to run off both screen
            edges. Composition of the morphing particles:
-           core cluster 9% / spiral arms 28% / star clumps 32% /
-           outer halo 31% (spec 30% + rounding remainder), in two
+           core cluster 17% / spiral arms 36% / star clumps 35% /
+           outer halo 12%, in two
            layers: fine dust (small, dim, user colour washed only
            15-20% toward warm) and coarse stars (larger, brighter,
            60-70% of the original colour kept). Arms are offset by
@@ -5879,8 +5815,8 @@ three/build/three.module.js:
         var nebCamDist = nebHome.distanceTo(new THREE.Vector3(0, 3.85, 0));
         var nebHalfH = Math.tan(40 * Math.PI / 360) * nebCamDist;
         var nebHalfW = nebHalfH * nebAspect;
-        var NEB_R = Math.max(4.4, Math.min(12.2, nebHalfW * 1.18 + 1.2));
-        var NEB_FLAT = (isMobile || nebAspect < 0.85) ? 0.41 : 0.30;
+        var NEB_R = Math.max(4.2, Math.min(10.6, nebHalfW * 1.02 + 0.9));
+        var NEB_FLAT = (isMobile || nebAspect < 0.85) ? 0.58 : 0.52;
         var NEB_CORE = new THREE.Vector3(0, 3.35, 0)
           .addScaledVector(nebRight, -Math.max(0.7, Math.min(1.7, nebHalfW * 0.18)))
           .add(new THREE.Vector3(0, Math.max(0.7, Math.min(0.95, nebHalfH * 0.16)), 0))
@@ -5901,50 +5837,50 @@ three/build/three.module.js:
           var sc = scale || 1;
           var roll = Math.random();
           var comp, u, v, w, r;
-          if (roll < 0.09) {
+          if (roll < 0.17) {
             comp = 0; // core cluster: small bright lens, long in U
-            u = nebGauss() * NEB_R * 0.085;
-            w = nebGauss() * NEB_R * 0.052;
-            v = nebGauss() * NEB_R * NEB_FLAT * 0.075;
+            u = nebGauss() * NEB_R * 0.078;
+            w = nebGauss() * NEB_R * 0.05;
+            v = nebGauss() * NEB_R * NEB_FLAT * 0.09;
             r = Math.sqrt(u * u + w * w);
-          } else if (roll < 0.37) {
+          } else if (roll < 0.53) {
             comp = 1; // spiral arms: 13 filaments each, ragged edge
             var arm = Math.random() < 0.5 ? 0 : 1;
             var filament = Math.floor(Math.random() * 13);
-            r = NEB_R * (0.14 + 0.86 * Math.pow(Math.random(), 0.78));
+            r = NEB_R * (0.10 + 0.90 * Math.pow(Math.random(), 1.18));
             var theta = nebArmTheta(r, arm) +
-              (filament / 12 - 0.5) * 0.36 +
-              0.16 * Math.sin(r * 1.35 + filament * 1.7) +
-              nebGauss() * 0.055;
+              (filament / 12 - 0.5) * 0.22 +
+              0.10 * Math.sin(r * 1.35 + filament * 1.7) +
+              nebGauss() * 0.038;
             r *= 1 + 0.05 * Math.sin(theta * 3 + filament) + nebGauss() * 0.035;
             u = Math.cos(theta) * r;
             w = Math.sin(theta) * r;
-            v = nebGauss() * NEB_R * NEB_FLAT * 0.16 *
+            v = nebGauss() * NEB_R * NEB_FLAT * 0.13 *
               (1.15 - 0.55 * Math.min(1, r / NEB_R));
-          } else if (roll < 0.69) {
+          } else if (roll < 0.88) {
             comp = 2; // star clumps: flocculent knots, mostly on-arm
-            var cid = Math.floor(Math.random() * 46);
-            var cr = NEB_R * (0.18 + 0.78 * hash1(cid * 3 + 1));
+            var cid = Math.floor(Math.random() * 30);
+            var cr = NEB_R * (0.14 + 0.74 * Math.pow(hash1(cid * 3 + 1), 1.15));
             var cTheta;
-            if (hash1(cid * 7 + 2) < 0.7) {
+            if (hash1(cid * 7 + 2) < 0.82) {
               cTheta = nebArmTheta(cr, hash1(cid * 5 + 3) < 0.5 ? 0 : 1) +
-                (hash1(cid * 11 + 4) - 0.5) * 0.55;
+                (hash1(cid * 11 + 4) - 0.5) * 0.4;
             } else {
               cTheta = hash1(cid * 13 + 5) * Math.PI * 2;
             }
             var cu = Math.cos(cTheta) * cr, cw = Math.sin(cTheta) * cr;
-            var cv = (hash1(cid * 17 + 6) - 0.5) * NEB_R * NEB_FLAT * 0.35;
-            u = cu + nebGauss() * NEB_R * 0.038;
-            w = cw + nebGauss() * NEB_R * 0.038;
-            v = cv + nebGauss() * NEB_R * NEB_FLAT * 0.13;
+            var cv = (hash1(cid * 17 + 6) - 0.5) * NEB_R * NEB_FLAT * 0.3;
+            u = cu + nebGauss() * NEB_R * 0.034;
+            w = cw + nebGauss() * NEB_R * 0.034;
+            v = cv + nebGauss() * NEB_R * NEB_FLAT * 0.11;
             r = Math.sqrt(u * u + w * w);
           } else {
             comp = 3; // outer halo: diffuse, thicker, flocculent
-            r = NEB_R * (0.22 + 0.78 * Math.pow(Math.random(), 0.68));
+            r = NEB_R * (0.18 + 0.82 * Math.pow(Math.random(), 1.05));
             var hTheta = Math.random() * Math.PI * 2;
             u = Math.cos(hTheta) * r;
             w = Math.sin(hTheta) * r;
-            v = nebGauss() * NEB_R * NEB_FLAT * 0.30 *
+            v = nebGauss() * NEB_R * NEB_FLAT * 0.24 *
               (0.65 + 0.6 * (1 - Math.min(1, r / NEB_R)));
           }
           // outer warp: rim lifts one side, dips the other (~3% R)
@@ -5955,11 +5891,11 @@ three/build/three.module.js:
           arr[off + 1] = NEB_CORE.y + NEB_U.y * u + NEB_V.y * v + NEB_W.y * w;
           arr[off + 2] = NEB_CORE.z + NEB_U.z * u + NEB_V.z * v + NEB_W.z * w;
           if (meta) {
-            var coarseP = comp === 0 ? 0.35 : comp === 1 ? 0.28 :
-                          comp === 2 ? 0.32 : 0.10;
-            var du = u / (NEB_R * 0.22);
-            var dv = v / (NEB_R * NEB_FLAT * 0.38);
-            var dw = w / (NEB_R * 0.16);
+            var coarseP = comp === 0 ? 0.52 : comp === 1 ? 0.42 :
+                          comp === 2 ? 0.46 : 0.2;
+            var du = u / (NEB_R * 0.26);
+            var dv = v / (NEB_R * NEB_FLAT * 0.42);
+            var dw = w / (NEB_R * 0.19);
             meta[moff] = comp;
             meta[moff + 1] = Math.random() < coarseP ? 1 : 0;
             meta[moff + 2] = Math.sqrt(du * du + dv * dv + dw * dw);
@@ -5975,19 +5911,19 @@ three/build/three.module.js:
            to the other, and switching while gathered just retargets
            the next scatter. */
         var SPH_CORE = new THREE.Vector3(0, 3.9, 0);
-        var SPH_R = Math.max(2.7, Math.min(3.95,
-          Math.min(nebHalfW, nebHalfH) * 0.94));
+        var SPH_R = Math.max(2.7, Math.min(3.8,
+          Math.min(nebHalfW, nebHalfH) * 0.9));
         function sphereInto(arr, off, scale) {
           var sc = scale || 1;
           var roll = Math.random();
           var r;
-          if (roll < 0.12) r = SPH_R * 0.22 * Math.pow(Math.random(), 0.6);
-          else if (roll < 0.8) r = SPH_R * (0.06 + 0.92 * Math.pow(Math.random(), 1.12));
-          else r = SPH_R * (0.78 + 0.3 * Math.pow(Math.random(), 0.7));
+          if (roll < 0.24) r = SPH_R * 0.24 * Math.pow(Math.random(), 0.55);
+          else if (roll < 0.88) r = SPH_R * (0.05 + 0.9 * Math.pow(Math.random(), 1.35));
+          else r = SPH_R * (0.7 + 0.3 * Math.pow(Math.random(), 0.8));
           var z = Math.random() * 2 - 1;
           var phi = Math.random() * Math.PI * 2;
           var sxy = Math.sqrt(Math.max(0, 1 - z * z));
-          var clump = Math.random() < 0.35 ? SPH_R * 0.05 : SPH_R * 0.012;
+          var clump = Math.random() < 0.45 ? SPH_R * 0.042 : SPH_R * 0.01;
           arr[off]     = SPH_CORE.x + (sxy * Math.cos(phi) * r + nebGauss() * clump) * sc;
           arr[off + 1] = SPH_CORE.y + (z * r * 0.94 + nebGauss() * clump) * sc;
           arr[off + 2] = SPH_CORE.z + (sxy * Math.sin(phi) * r + nebGauss() * clump) * sc;
@@ -6099,17 +6035,17 @@ three/build/three.module.js:
           // distribution: tree 55% · ornaments 6% · star 0.5% ·
           // ground 24% · ambient stardust 10.5% · snow 4%
           var LAYERS = [
-            { name: "ribbon", count: 90000 },
-            { name: "fill",   count: 34000 },
-            { name: "tassel", count: 22000 },
-            { name: "lights", count: 14400 },
-            { name: "disc",   count: 42000 },
-            { name: "snow",   count: 8000 },
-            { name: "bg",     count: 18000 },
+            { name: "ribbon", count: 142000 },
+            { name: "fill",   count: 50000 },
+            { name: "tassel", count: 32000 },
+            { name: "lights", count: 21000 },
+            { name: "disc",   count: 62000 },
+            { name: "snow",   count: 10000 },
+            { name: "bg",     count: 20000 },
             { name: "meteor", count: 1600 },
-            { name: "star",   count: 1000 }
+            { name: "star",   count: 1400 }
           ];
-          var TOTAL = 231000;
+          var TOTAL = 340000;
           var pos = new Float32Array(TOTAL * 3);
           var neb = new Float32Array(TOTAL * 3);
           var sph = new Float32Array(TOTAL * 3);
@@ -6217,7 +6153,7 @@ three/build/three.module.js:
                 size[cursor] = 1.15 + Math.random() * 0.95;
                 mixA[cursor] = 0.8;
                 bright[cursor] = 0.38 + Math.random() * 0.42;
-                params.set([7, 0.12, 0.22, 0.5], o4);
+                params.set([7, 0.85, 0.22, 0.5], o4);
               } else if (layer.name === "snow") {
                 pos[o3] = (Math.random() - 0.5) * 30;
                 pos[o3 + 1] = Math.random() * 13;
@@ -6381,7 +6317,7 @@ three/build/three.module.js:
               // ~10% of tree particles are a residual skeleton: they only
               // drift 12% of the way out, so a faint tree ghost remains
               // inside the scattered nebula.
-              "  float skeleton = isTree ? step(fract(aSeed * 9.17), 0.06) : 0.0;",
+              "  float skeleton = isTree ? step(fract(aSeed * 9.17), 0.035) : 0.0;",
               "  float s;",
               "  if (abs(uMorphDir) > 0.5) {",
               "    float local = clamp((uMorphElapsed - aSeed * 0.4) / uMorphDur, 0.0, 1.0);",
@@ -6410,7 +6346,7 @@ three/build/three.module.js:
               "    float sa = uNebulaRot * 0.55;",
               "    sp.xz = mat2(cos(sa), -sin(sa), sin(sa), cos(sa)) * sp.xz;",
               "    sp.yz = mat2(0.987, -0.159, 0.159, 0.987) * sp.yz;",
-              "    sphereCoreMix = exp(-pow(length(aSphere - uSphereCore) / 1.15, 2.0));",
+              "    sphereCoreMix = exp(-pow(length(aSphere - uSphereCore) / 1.45, 2.0));",
               "    vec3 sphereP = uSphereCore + sp;",
               "    sphereP.y += sin(uTime * 0.3 + aSeed * 50.0) * 0.02;",
               "    nebP = mix(nebP, sphereP, uNebulaMix);",
@@ -6452,8 +6388,8 @@ three/build/three.module.js:
               "  float airy = mode < 0.5 ? 0.58 : mode < 1.5 ? 0.3 : mode < 2.5 ? 0.5 : mode < 6.5 ? 0.8 : 1.0;",
               "  alpha *= mix(airy, 1.0, clamp(s, 0.0, 1.0));",
               // outer halo + rim feather out as scattered
-              "  float edgeFade = mix(1.0, 0.5, step(2.5, aNebMeta.x))",
-              "    * (1.0 - smoothstep(0.82, 1.05, aNebMeta.w) * 0.55);",
+              "  float edgeFade = mix(1.0, 0.82, step(2.5, aNebMeta.x))",
+              "    * (1.0 - smoothstep(0.88, 1.08, aNebMeta.w) * 0.32);",
               "  alpha *= mix(1.0, edgeFade, clamp(s, 0.0, 1.0));",
               // heart nebula (比心): tree particles gather into a heart
               // that always faces the camera (rotated by camera azimuth)
@@ -6515,8 +6451,9 @@ three/build/three.module.js:
               "  float coarse = aNebMeta.y;",
               "  float coreMix = exp(-aNebMeta.z * aNebMeta.z * 1.6) * clamp(s, 0.0, 1.0);",
               "  coreMix = mix(coreMix, sphereCoreMix * clamp(s, 0.0, 1.0), uNebulaMix);",
-              "  float wash = mix(0.175, 0.35, coarse) * clamp(s, 0.0, 1.0);",
-              "  wash += coreMix * (1.0 - wash) * 0.7;",
+              "  col = mix(col, pow(col, vec3(0.58)) * 1.28, clamp(s, 0.0, 1.0) * 0.88);",
+              "  float wash = mix(0.1, 0.22, coarse) * clamp(s, 0.0, 1.0);",
+              "  wash += coreMix * (1.0 - wash) * 0.75;",
               "  col = mix(col, vec3(1.0, 0.63, 0.35), wash);",
               // brightness: +-16% twinkle, light breathing, disc waves + click pulse
               "  float topK = smoothstep(4.8, 7.3, position.y);",
@@ -6531,8 +6468,8 @@ three/build/three.module.js:
               "  }",
               "  col = mix(col, vec3(1.0, 0.42, 0.62), hMix * 0.5);",
               "  bright *= shockBright * (1.0 + 0.35 * hMix) * (1.0 + coreMix * 0.28);",
-              "  bright *= mix(1.0, mix(0.55, 1.28, coarse), clamp(s, 0.0, 1.0));",
-              "  bright *= mix(1.0, 0.72, step(aNebMeta.x, 0.5) * clamp(s, 0.0, 1.0));",
+              "  bright *= mix(1.0, mix(1.18, 1.6, coarse), clamp(s, 0.0, 1.0));",
+              "  bright *= mix(1.0, 1.35, step(aNebMeta.x, 0.5) * clamp(s, 0.0, 1.0));",
               "  bright *= vortexBright;",
               "  bright *= mix(1.0, 1.6, uNebulaMix * clamp(s, 0.0, 1.0));",
               "  float gain = mode > 10.5 ? uStarGain : uGain * mix(1.0, uDensityComp, densityApply);",
@@ -6540,14 +6477,14 @@ three/build/three.module.js:
               // brightness cap as scattered: the core stays a small
               // bright lens, never a blown-white blob; the vortex
               // centre is capped the same way
-              "  float nebCap = mix(0.72, 1.22, coarse) + coreMix * 0.14;",
+              "  float nebCap = mix(1.3, 1.75, coarse) + coreMix * 0.45;",
               "  vIntensity = mix(vIntensity, min(vIntensity, nebCap), clamp(s, 0.0, 1.0));",
               "  vColor = col;",
               "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
               "  gl_Position = projectionMatrix * mv;",
               "  float introSize = (mode > 7.5 && mode < 10.5) ? 1.0 : (0.55 + 0.45 * e);",
-              "  float layerSize = mix(1.0, mix(0.5, 1.3, coarse), clamp(s, 0.0, 1.0));",
-              "  float psize = aSize * introSize * (1.0 + 0.28 * s) * layerSize"
+              "  float layerSize = mix(1.0, mix(1.08, 1.75, coarse), clamp(s, 0.0, 1.0));",
+              "  float psize = aSize * introSize * (1.0 + 0.55 * s) * layerSize"
               + " * mix(1.0, 1.4, uNebulaMix * clamp(s, 0.0, 1.0))"
               + " * mix(mode < 6.5 ? 0.86 : 1.0, 1.0, clamp(s, 0.0, 1.0));",
               "  if (mode > 9.5 && mode < 10.5) psize *= 1.0 - aMix * 0.6;",
@@ -6802,7 +6739,7 @@ three/build/three.module.js:
               map: glowTex, transparent: true, opacity: 0,
               blending: THREE.AdditiveBlending, depthWrite: false
             }));
-            sp.material.color.setRGB(0.88, 0.54, 0.3);
+            sp.material.color.setRGB(0.95, 0.62, 0.34);
             sp.scale.set(sx, sy, 1);
             sp.position.copy(NEB_CORE).addScaledVector(NEB_W, 0.25);
             sp.renderOrder = 3;
@@ -6811,14 +6748,14 @@ three/build/three.module.js:
             scene.add(sp);
             return sp;
           }
-          coreLens = coreSprite(1.9 * nebScaleK + 0.45, 0.68 * nebScaleK + 0.2, 0.15);
-          coreHalo = coreSprite(4.0 * nebScaleK + 0.8, 0.13, 0.12);
+          coreLens = coreSprite(2.6 * nebScaleK + 0.6, 0.95 * nebScaleK + 0.28, 0.26);
+          coreHalo = coreSprite(5.2 * nebScaleK + 1.0, 0.2, 0.18);
           sphereGlow = new THREE.Sprite(new THREE.SpriteMaterial({
             map: glowTex, transparent: true, opacity: 0,
             blending: THREE.AdditiveBlending, depthWrite: false
           }));
-          sphereGlow.material.color.setRGB(0.88, 0.58, 0.34);
-          sphereGlow.scale.setScalar(SPH_R * 1.95);
+          sphereGlow.material.color.setRGB(0.95, 0.62, 0.34);
+          sphereGlow.scale.setScalar(SPH_R * 2.15);
           sphereGlow.position.copy(SPH_CORE);
           sphereGlow.renderOrder = 3;
           scene.add(sphereGlow);
@@ -9229,7 +9166,7 @@ three/build/three.module.js:
         function updateStageGuide(force) {
           var key, text;
           if (formMode === "orrery") {
-            key = "orrery"; text = "星轨仪 · 点一颗星看祝福，长按北极星许愿，拖动旋转";
+            key = "orrery"; text = "";
           } else if (state.intro < 1) {
             key = state.intro < 0.44 ? "introNebula" : "intro"; text = state.intro < 0.44 ? "星芒星云 · 雪夜正在醒来…" : "星光正在聚合成树…";
           } else if (state.heartTarget > 0.5) {
@@ -10181,7 +10118,7 @@ three/build/three.module.js:
             var sceneEl = clone.querySelector("#scene");
             if (sceneEl) sceneEl.innerHTML = "";
             clone.querySelector("body").classList.remove("toolbar-open");
-            clone.querySelectorAll(".modal-backdrop.open,.lightbox.open,.gesture-preview.show,.toast.show,.orrery-copy.show,.orrery-code.show,.star-blessing.show")
+            clone.querySelectorAll(".modal-backdrop.open,.lightbox.open,.gesture-preview.show,.toast.show")
               .forEach(function (el) { el.classList.remove("open", "show"); });
             var oldData = clone.querySelector("#letterData");
             if (oldData) oldData.remove();
@@ -10989,16 +10926,15 @@ three/build/three.module.js:
 
 
         /* ============================================================
-           星轨仪圣诞树 (orrery form) — learned from the reference video
-           《我摘不下天上的星星》: 12 tilted elliptical star-orbits stack
+           星轨仪圣诞树 (orrery form): 12 tilted elliptical star-orbits stack
            into a tree (smaller + steeper toward the top), stars run
            along their orbits, constellation lines link the bright
            ones, a silver-white light pillar is the trunk, Polaris
            crowns it, and a star-chart compass with a date ring is
            the base. Ink blue #0A1128, silver / ice blue / champagne.
-           Opening: code types out, the sky folds into orbit, three
-           lines of copy surface. Click a star for a blessing; long-
-           press Polaris and the stars gather to grant the wish.
+           No words anywhere in this form. Opening: the sky folds
+           into orbit. Click a star for a burst; long-press Polaris
+           and the stars gather to grant the wish.
            Gesture (morph = orbit spread, heart = wish), fireworks,
            album and music all keep working in this form.
            ============================================================ */
@@ -11042,7 +10978,7 @@ three/build/three.module.js:
               color: cols[i % 4], transparent: true, opacity: 0,
               blending: THREE.AdditiveBlending, depthWrite: false
             });
-            mat.userData.baseOpacity = 0.3 + (i / 11) * 0.22;
+            mat.userData.baseOpacity = 0.44 + (i / 11) * 0.3;
             orrRingMats.push(mat);
             var loop = new THREE.Line(
               new THREE.BufferGeometry().setFromPoints(pts), mat);
@@ -11051,7 +10987,7 @@ three/build/three.module.js:
           }
         })();
         /* stars on orbits (CPU-integrated: exact picking + lines) */
-        var ORR_STARS = 2600;
+        var ORR_STARS = 12000;
         var orrStarData = [];
         var orrPos = new Float32Array(ORR_STARS * 3);
         var orrCol = new Float32Array(ORR_STARS * 3);
@@ -11068,18 +11004,20 @@ three/build/three.module.js:
           for (var n = 0; n < ORR_STARS; n++) {
             var pick = Math.random() * totalW, ring = 0;
             while (pick > weights[ring]) { pick -= weights[ring]; ring++; }
-            var bright = Math.random() < 0.07;
+            var bright = Math.random() < 0.09;
             var col = palette[Math.random() < 0.15 ? 3 : Math.floor(Math.random() * 3) + (Math.random() < 0.2 ? 2 : 0)];
             if (col === palette[4] && Math.random() < 0.5) col = palette[1];
-            var lum = (bright ? 1.0 : 0.55 + Math.random() * 0.45);
+            var lum = (bright ? 1.3 : 0.78 + Math.random() * 0.52);
             orrCol[n * 3] = col[0] * lum; orrCol[n * 3 + 1] = col[1] * lum; orrCol[n * 3 + 2] = col[2] * lum;
-            orrSize[n] = bright ? 3.8 + Math.random() * 1.6 : 1.8 + Math.random() * 1.9;
+            orrSize[n] = bright ? 5.0 + Math.random() * 2.0 : 2.6 + Math.random() * 2.4;
             var th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
             var sr = 7.5 + Math.random() * 4;
             orrStarData.push({
               ring: ring, phase: Math.random() * Math.PI * 2,
               speed: (0.1 + Math.random() * 0.14) / Math.sqrt(orrRings[ring].R) * (Math.random() < 0.12 ? -1 : 1),
               bright: bright, wishK: 0.55 + Math.random() * 0.45,
+              radK: 1 + (Math.random() + Math.random() - 1) * 0.05,
+              yOff: (Math.random() + Math.random() - 1) * 0.07,
               scatter: new THREE.Vector3(
                 Math.sin(ph) * Math.cos(th) * sr,
                 3.4 + Math.cos(ph) * sr * 0.62,
@@ -11156,7 +11094,7 @@ three/build/three.module.js:
         /* trunk: silver-white light pillar */
         var orrTrunkMats = [];
         (function buildTrunk() {
-          [[0.018, 0.045, 0xe8eef7, 0.32], [0.05, 0.09, 0x9fd8f2, 0.07], [0.09, 0.16, 0x6f9fd8, 0.03]]
+          [[0.018, 0.045, 0xe8eef7, 0.44], [0.05, 0.09, 0x9fd8f2, 0.12], [0.09, 0.16, 0x6f9fd8, 0.06]]
             .forEach(function (cfg) {
               var mat = new THREE.MeshBasicMaterial({
                 color: cfg[2], transparent: true, opacity: cfg[3],
@@ -11179,7 +11117,7 @@ three/build/three.module.js:
             blending: THREE.AdditiveBlending, depthWrite: false
           }));
           polarisGlow.material.color.setRGB(0.95, 0.87, 0.68);
-          polarisGlow.scale.setScalar(0.9);
+          polarisGlow.scale.setScalar(1.2);
           polarisGlow.position.copy(POLARIS);
           polarisGlow.renderOrder = 5;
           orreryGroup.add(polarisGlow);
@@ -11191,7 +11129,7 @@ three/build/three.module.js:
           polarisCore.renderOrder = 5;
           orreryGroup.add(polarisCore);
         })();
-        /* base: star-chart compass with date ring */
+        /* base: star-chart compass, rings and ticks only, no text */
         var orrCompass = null;
         (function buildCompass() {
           var c = document.createElement("canvas");
@@ -11208,9 +11146,9 @@ three/build/three.module.js:
           circle(300, "rgba(159,216,242,0.28)", 1.2);
           circle(196, "rgba(232,201,138,0.4)", 1.5);
           // day ticks
-          for (var d = 0; d < 72; d++) {
-            var a = d / 72 * Math.PI * 2;
-            var long = d % 6 === 0;
+          for (var d = 0; d < 144; d++) {
+            var a = d / 144 * Math.PI * 2;
+            var long = d % 12 === 0;
             g.beginPath();
             g.moveTo(cx + Math.cos(a) * (long ? 452 : 468), cy + Math.sin(a) * (long ? 452 : 468));
             g.lineTo(cx + Math.cos(a) * 498, cy + Math.sin(a) * 498);
@@ -11218,47 +11156,15 @@ three/build/three.module.js:
             g.lineWidth = long ? 3 : 1.6;
             g.stroke();
           }
-          // month names around the date ring
-          var months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-                        "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-          g.fillStyle = "rgba(223,233,245,0.88)";
-          g.font = "600 30px Georgia, serif";
-          g.textAlign = "center"; g.textBaseline = "middle";
-          months.forEach(function (m, i) {
-            var a = (i + 0.5) / 12 * Math.PI * 2 - Math.PI / 2;
-            g.save();
-            g.translate(cx + Math.cos(a) * 410, cy + Math.sin(a) * 410);
-            g.rotate(a + Math.PI / 2);
-            g.fillText(m, 0, 0);
-            g.restore();
-          });
-          // day numbers on the inner ring
-          g.font = "22px Georgia, serif";
-          g.fillStyle = "rgba(159,216,242,0.75)";
-          for (var n2 = 1; n2 <= 31; n2++) {
-            var a2 = (n2 - 1) / 31 * Math.PI * 2 - Math.PI / 2;
-            g.fillText(String(n2), cx + Math.cos(a2) * 334, cy + Math.sin(a2) * 334);
-          }
-          // Dec 25 marker, champagne
+          // Dec 25 marker dot, champagne
           var aX = (359 / 365) * Math.PI * 2 - Math.PI / 2;
           g.beginPath();
           g.arc(cx + Math.cos(aX) * 475, cy + Math.sin(aX) * 475, 11, 0, Math.PI * 2);
           g.fillStyle = "#e8c98a"; g.fill();
-          g.font = "700 34px Georgia, serif";
-          g.fillStyle = "#e8c98a";
-          g.fillText("12 · 25", cx + Math.cos(aX) * 252, cy + Math.sin(aX) * 252);
-          // compass points
-          g.font = "600 40px Georgia, serif";
-          g.fillStyle = "rgba(232,238,247,0.95)";
-          g.fillText("N", cx, cy - 150);
-          g.fillStyle = "rgba(159,216,242,0.7)";
-          g.fillText("S", cx, cy + 150);
-          g.fillText("E", cx + 150, cy);
-          g.fillText("W", cx - 150, cy);
           // faint chart stars + connecting lines
           g.strokeStyle = "rgba(159,216,242,0.3)"; g.lineWidth = 1.2;
           var prev = null;
-          for (var s2 = 0; s2 < 46; s2++) {
+          for (var s2 = 0; s2 < 120; s2++) {
             var sa = hash1(s2 * 3 + 1) * Math.PI * 2;
             var sr2 = 60 + hash1(s2 * 7 + 2) * 220;
             var sx = cx + Math.cos(sa) * sr2, sy = cy + Math.sin(sa) * sr2;
@@ -11285,7 +11191,7 @@ three/build/three.module.js:
         })();
         /* distant silver starfield for the ink-blue sky */
         (function buildOrrerySky() {
-          var n = 900, pos = new Float32Array(n * 3);
+          var n = 2800, pos = new Float32Array(n * 3);
           for (var i = 0; i < n; i++) {
             var th = Math.random() * Math.PI * 2;
             var ph = Math.acos(1 - Math.random() * 0.95);
@@ -11297,8 +11203,8 @@ three/build/three.module.js:
           var geo = new THREE.BufferGeometry();
           geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
           var mat = new THREE.PointsMaterial({
-            color: 0xcfe0f2, size: 0.09, map: glowTex, transparent: true,
-            opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending,
+            color: 0xcfe0f2, size: 0.11, map: glowTex, transparent: true,
+            opacity: 0.72, depthWrite: false, blending: THREE.AdditiveBlending,
             sizeAttenuation: true
           });
           var pts = new THREE.Points(geo, mat);
@@ -11323,10 +11229,10 @@ three/build/three.module.js:
             var st = orrStarData[n];
             var r = orrRings[st.ring];
             var a = st.phase + orrery.time * st.speed;
-            var rad = r.R * (1 + spread * 0.55);
+            var rad = r.R * st.radK * (1 + spread * 0.55);
             _orrV.set(Math.cos(a) * rad, 0, Math.sin(a) * rad * r.minor)
               .applyMatrix4(r.matrix);
-            var ox = _orrV.x, oy = _orrV.y + r.y, oz = _orrV.z;
+            var ox = _orrV.x, oy = _orrV.y + r.y + st.yOff, oz = _orrV.z;
             oy = oy + (3.3 - oy) * spread * 0.22;
             var sx = st.scatter.x, sz = st.scatter.z;
             var rx = sx * cs - sz * sn, rz = sx * sn + sz * cs;
@@ -11341,7 +11247,7 @@ three/build/three.module.js:
             }
             orrPos[n * 3] = x; orrPos[n * 3 + 1] = y; orrPos[n * 3 + 2] = z;
           }
-          orrStarMat.uniforms.uOpacity.value = 0.3 + 0.7 * Math.max(fold, 0.25);
+          orrStarMat.uniforms.uOpacity.value = 0.65 + 0.75 * Math.max(fold, 0.3);
           var posAttr = orreryGroup.children.filter(function (o) { return o.isPoints && o.geometry.attributes.aColor; })[0];
           if (posAttr) posAttr.geometry.attributes.position.needsUpdate = true;
           // constellation segments follow their stars
@@ -11356,7 +11262,7 @@ three/build/three.module.js:
             orrLinePos[si * 6 + 5] = orrPos[B * 3 + 2];
           }
           orrLineGeo.attributes.position.needsUpdate = true;
-          orrLineMat.opacity = 0.2 * fold * (1 - wish * 0.7);
+          orrLineMat.opacity = 0.32 * fold * (1 - wish * 0.7);
           orrRingMats.forEach(function (m) {
             m.opacity = m.userData.baseOpacity * fold * (1 - wish * 0.55);
           });
@@ -11365,17 +11271,14 @@ three/build/three.module.js:
               (1 + wish * 0.8);
           });
           var pulse = 0.9 + 0.1 * Math.sin(elapsed * 1.6);
-          polarisGlow.material.opacity = (0.34 + 0.2 * fold + wish * 0.4) * pulse;
-          polarisGlow.scale.setScalar((0.8 + wish * 0.9) * pulse);
+          polarisGlow.material.opacity = (0.46 + 0.26 * fold + wish * 0.4) * pulse;
+          polarisGlow.scale.setScalar((1.05 + wish * 0.9) * pulse);
           polarisCore.rotation.y += dt * 0.7;
           if (orrCompass && state.spinOn && !reducedMotion) {
             orrCompass.rotation.z += dt * 0.016;
           }
         }
-        /* opening: type the code, fold the sky into orbit, copy surfaces */
-        var orreryCodeEl = document.getElementById("orreryCode");
-        var orreryCodeText = document.getElementById("orreryCodeText");
-        var orreryCopyEl = document.getElementById("orreryCopy");
+        /* opening: the sky folds into orbit, no words */
         function clearOrreryTimers() {
           orrery.timers.forEach(clearTimeout);
           orrery.timers = [];
@@ -11384,77 +11287,14 @@ three/build/three.module.js:
           clearOrreryTimers();
           orrery.fold = reducedMotion ? 1 : 0;
           orrery.folding = false;
-          orreryCopyEl.classList.remove("show");
-          var lines = ["stars = sky.copy()", "tree = orbit(stars)"];
-          if (reducedMotion) {
-            orreryCodeText.innerHTML = "stars = sky.copy()<br>tree = orbit(stars)";
-            orreryCodeEl.classList.add("show");
-            orreryCopyEl.classList.add("show");
-            orrery.timers.push(setTimeout(function () {
-              orreryCodeEl.classList.remove("show");
-            }, 2600));
-            return;
-          }
-          orreryCodeEl.classList.add("show");
-          var li = 0, ci = 0, shown = ["", ""];
-          function renderCode() {
-            orreryCodeText.innerHTML = shown.map(function (t) {
-              return t.replace(/^(\w+)( = )/, '<span class="kw">$1</span>$2');
-            }).join("<br>");
-          }
-          renderCode();
-          function typeStep() {
+          if (reducedMotion) return;
+          orrery.timers.push(setTimeout(function () {
             if (formMode !== "orrery") return;
-            if (li >= lines.length) {
-              orrery.timers.push(setTimeout(function () {
-                orreryCopyEl.classList.add("show");
-              }, 1500));
-              orrery.timers.push(setTimeout(function () {
-                orreryCodeEl.classList.remove("show");
-              }, 3400));
-              return;
-            }
-            shown[li] = lines[li].slice(0, ++ci);
-            renderCode();
-            if (ci >= lines[li].length) {
-              li++; ci = 0;
-              if (li === 1) {
-                // sky begins folding as the second line starts
-                orrery.timers.push(setTimeout(function () {
-                  orrery.foldStart = performance.now();
-                  orrery.folding = true;
-                }, 420));
-              }
-              orrery.timers.push(setTimeout(typeStep, 380));
-            } else {
-              orrery.timers.push(setTimeout(typeStep, 52));
-            }
-          }
-          orrery.timers.push(setTimeout(typeStep, 350));
+            orrery.foldStart = performance.now();
+            orrery.folding = true;
+          }, 350));
         }
-        /* click a star -> blessing; long-press Polaris -> wish gather */
-        var STAR_BLESSINGS = [
-          "愿你被星光偏爱，事事有回响。",
-          "这一颗星，替我陪你过冬天。",
-          "愿你的愿望，都落在轨道上。",
-          "平安喜乐，万事胜意。",
-          "愿你抬头时，总有光在等你。",
-          "把烦恼留在旧年，星光带你去新年。",
-          "愿你心想事成，岁岁安康。",
-          "这一冬，温暖又明亮。"
-        ];
-        var starBlessingEl = document.getElementById("starBlessing");
-        var starBlessingTimer = null;
-        function showStarBlessing(x, y, text) {
-          starBlessingEl.textContent = text;
-          starBlessingEl.style.left = x + "px";
-          starBlessingEl.style.top = y + "px";
-          starBlessingEl.classList.add("show");
-          if (starBlessingTimer) clearTimeout(starBlessingTimer);
-          starBlessingTimer = setTimeout(function () {
-            starBlessingEl.classList.remove("show");
-          }, 3200);
-        }
+        /* click a star -> burst; long-press Polaris -> wish gather */
         function polarisScreen() {
           var v = POLARIS.clone().project(camera);
           return [(v.x * 0.5 + 0.5) * window.innerWidth,
@@ -11463,7 +11303,7 @@ three/build/three.module.js:
         function orreryClick(e) {
           var pp = polarisScreen();
           if (Math.hypot(e.clientX - pp[0], e.clientY - pp[1]) < 64) {
-            showStarBlessing(pp[0], pp[1], "北极星 · 长按我，许一个愿");
+            triggerBurst(POLARIS.clone(), false, 0.22);
             return;
           }
           var best = -1, bestD = 52;
@@ -11477,8 +11317,6 @@ three/build/three.module.js:
             if (d < bestD) { bestD = d; best = n; }
           }
           if (best >= 0) {
-            var text = STAR_BLESSINGS[best % STAR_BLESSINGS.length];
-            showStarBlessing(e.clientX, e.clientY, text);
             triggerBurst(new THREE.Vector3(
               orrPos[best * 3], orrPos[best * 3 + 1], orrPos[best * 3 + 2]), false, 0.16);
             return;
@@ -11509,7 +11347,6 @@ three/build/three.module.js:
           if (polarisPressTimer) clearTimeout(polarisPressTimer);
           polarisPressTimer = setTimeout(function () {
             orrery.wishHold = 1;
-            toast("星星正在向北极星汇聚，愿望说给它听");
             triggerBurst(POLARIS.clone(), false, 0.3);
           }, 550);
         });
@@ -11550,16 +11387,13 @@ three/build/three.module.js:
             scene.background = ORRERY_BG;
             scene.fog.color.copy(ORRERY_BG);
             setAccent("#a9cfe6");
-            if (hintEl) hintEl.innerHTML = "点一颗星看祝福 &nbsp;·&nbsp; 长按北极星许愿 &nbsp;·&nbsp; 横拖旋转<span class=\"hint-extra\"> &nbsp;·&nbsp; 按 H 清屏</span>";
+            if (hintEl) hintEl.innerHTML = "";
             playOrreryOpening();
           } else {
             clearOrreryTimers();
             orrery.wishHold = 0;
             classicSnapshot.forEach(function (rec) { rec.obj.visible = rec.visible; });
             orreryGroup.visible = false;
-            orreryCodeEl.classList.remove("show");
-            orreryCopyEl.classList.remove("show");
-            starBlessingEl.classList.remove("show");
             scene.background = cur.bg;
             scene.fog.color.copy(cur.fog);
             setAccent(THEMES[themeName].accent);
@@ -11753,7 +11587,7 @@ three/build/three.module.js:
               sp.scale.set(bs[0] * breatheK, bs[1], 1);
             });
             if (sphereGlow) {
-              sphereGlow.material.opacity = 0.16 * coreGlowK * nebulaKindU.value *
+              sphereGlow.material.opacity = 0.27 * coreGlowK * nebulaKindU.value *
                 (0.9 + 0.1 * Math.sin(elapsed * 1.3));
             }
             starGroup.rotation.y = Math.sin(elapsed * 0.32) * 0.18;
@@ -11780,7 +11614,7 @@ three/build/three.module.js:
             bloomPulseTarget *= Math.exp(-dt / 0.85);
             var bloomTau = bloomPulseTarget > bloomPulse ? 0.18 : 0.22;
             bloomPulse += (bloomPulseTarget - bloomPulse) * (1 - Math.exp(-dt / bloomTau));
-            var bloomBase = bloomStrengthTarget * (1 + 0.1 * state.morph);
+            var bloomBase = bloomStrengthTarget * (1 + 0.22 * state.morph);
             var bloomBurstGoal = QUALITY[currentQuality].bloomBurst * fbBloom;
             compositeMat.uniforms.uBloomStrength.value =
               bloomBase + (Math.max(bloomBase, bloomBurstGoal) - bloomBase) * bloomPulse;
