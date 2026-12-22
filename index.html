@@ -674,11 +674,6 @@
       <button class="tool-btn" id="pauseBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5v14M15 5v14"/></svg><span>暂停旋转</span></button>
       <button class="tool-btn" id="replayBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5A9 9 0 1 1 3 13.5"/><path d="M3.5 3.8v4.7h4.7"/></svg><span>重播开场</span></button>
       <button class="tool-btn" id="morphBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span>星河散开</span></button>
-      <div class="quality-group" id="formGroup" role="group" aria-label="形态切换">
-        <span class="q-label">形态</span>
-        <button data-form="classic" aria-pressed="true">经典粒子树</button>
-        <button data-form="orrery" aria-pressed="false">星河</button>
-      </div>
       <button class="tool-btn" id="photoBtn" aria-label="打开照片相册"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 19 5.5-5.5 3 3L17 13l2 2"/></svg><span id="photoBtnLabel">照片</span></button>
       <button class="tool-btn" id="musicToolBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg><span>音乐</span></button>
       <button class="tool-btn" id="changeMusicBtn" aria-label="换成自己的音乐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 16.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-2.5"/></svg><span id="changeMusicLabel">换音乐</span></button>
@@ -5841,116 +5836,131 @@ three/build/three.module.js:
           nebHalfW * 1.14 / nebExtX, nebHalfH * 1.12 / nebExtY));
         // core sits centre-frame, nudged left and up
         var NEB_CORE = new THREE.Vector3(0, 3.55, 0)
-          .addScaledVector(nebRight, -Math.max(0.25, Math.min(1.0, nebHalfW * 0.11)))
-          .add(new THREE.Vector3(0, Math.max(0.4, Math.min(0.85, nebHalfH * 0.15)), 0))
+          .addScaledVector(nebRight, -Math.max(0.3, Math.min(1.45, nebHalfW * 0.16)))
+          .add(new THREE.Vector3(0, Math.max(0.45, Math.min(1.1, nebHalfH * 0.19)), 0))
           .addScaledVector(nebDepth, -0.4);
         function nebGauss() {
           return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
         }
-        function nebArmTheta(r, arm) {
-          // logarithmic twist: theta winds with ln(r), arms opposite
-          return arm * Math.PI +
-            2.9 * Math.log(Math.max(0.02, r / (NEB_R * 0.13)));
+        /* Edge-on star river (the trippreview look): NOT a squashed
+           spiral disc. U runs along the band, which slants corner to
+           corner and exits the frame at both ends; V is the band's
+           thickness -- a fat warm bulge at the core (left-up), tapering
+           to a slim ribbon at the tail (lower-right, the long side).
+           Population: flocculent clumps 32% around 146 elongated
+           cluster centres / filament strands 31% / 13 braided strands
+           weaving through the main band 28% / bright core lens 7% /
+           sparse halo 2%. A wavy dark dust lane is carved through the
+           band (particles pushed to its banks) so the river reads as
+           textured strata, never one blurred blob. */
+        function nebThick(u) {
+          // half-thickness profile along the band (world units)
+          var x = u / NEB_R;
+          return NEB_R * (nebPortrait ? 0.74 : 1) * (0.135
+            + 0.25 * Math.exp(-Math.pow(x / 0.38, 2))
+            + 0.06 * Math.exp(-Math.pow((x - 0.62) / 0.55, 2)));
         }
-        /* 146 cluster centres, fixed by hash so the clump map is
-           stable: most sit on the spiral arms, the rest scatter
-           through the disc. Each carries its own size. */
+        function nebBandU(coreBias) {
+          // along-band position: core-concentrated mix over an
+          // asymmetric span, long tail toward +U (lower-right)
+          if (Math.random() < coreBias) {
+            return Math.max(-0.92 * NEB_R,
+              Math.min(1.42 * NEB_R, nebGauss() * NEB_R * 0.72));
+          }
+          var t = Math.random();
+          return (-0.88 + 2.28 * t) * NEB_R;
+        }
         var NEB_CLUSTERS = [];
         for (var ci = 0; ci < 146; ci++) {
-          var cRad = NEB_R * (0.06 + 0.92 * Math.pow(hash1(ci * 3 + 1), 0.9));
-          var cTh = hash1(ci * 7 + 2) < 0.82
-            ? nebArmTheta(cRad, hash1(ci * 5 + 3) < 0.5 ? 0 : 1) +
-              (hash1(ci * 11 + 4) - 0.5) * 0.5
-            : hash1(ci * 13 + 5) * Math.PI * 2;
+          var cu = hash1(ci * 3 + 1) < 0.35
+            ? (hash1(ci * 5 + 2) + hash1(ci * 7 + 3) + hash1(ci * 11 + 4) - 1.5) / 1.5 * NEB_R * 0.78
+            : (-0.85 + 2.2 * hash1(ci * 13 + 5)) * NEB_R;
+          var big = hash1(ci * 17 + 6) < 0.18;
           NEB_CLUSTERS.push({
-            u: Math.cos(cTh) * cRad,
-            v: Math.sin(cTh) * cRad * NEB_FLAT,
-            w: (hash1(ci * 17 + 6) - 0.5) * NEB_R * 0.07,
-            sig: NEB_R * (0.02 + 0.055 * hash1(ci * 19 + 7))
+            u: cu,
+            v: (hash1(ci * 19 + 7) + hash1(ci * 23 + 8) - 1) * nebThick(cu) * 0.72,
+            w: (hash1(ci * 29 + 9) - 0.5) * NEB_R * 0.1,
+            sigU: NEB_R * (big ? 0.07 + 0.05 * hash1(ci * 31 + 10)
+                               : 0.025 + 0.045 * hash1(ci * 31 + 10)),
+            big: big
           });
         }
         /* Writes the nebula position into arr[off..off+2] and, when
            meta is given, (component, sizeTier, coreDist, rNorm) into
-           meta[moff..moff+3]. scale slightly shrinks a whole layer
-           (fill/disc sit a touch inside the ribbon disc). */
+           meta[moff..moff+3]. scale slightly shrinks a whole layer. */
         function nebulaInto(arr, off, scale, meta, moff) {
           var sc = scale || 1;
           var roll = Math.random();
-          var comp, u, v, w, r;
+          var comp, u, v, w;
           if (roll < 0.32) {
-            comp = 2; // star clumps around the 146 cluster centres
+            comp = 2; // flocculent clumps: elongated puffs along the band
             var cl = NEB_CLUSTERS[Math.floor(Math.random() * 146)];
-            u = cl.u + nebGauss() * cl.sig * 1.6;
-            v = cl.v + nebGauss() * cl.sig * NEB_FLAT * 1.6;
-            w = cl.w + nebGauss() * NEB_R * 0.02;
-            r = Math.sqrt(u * u + (v / NEB_FLAT) * (v / NEB_FLAT));
+            u = cl.u + nebGauss() * cl.sigU * 1.7;
+            v = cl.v + nebGauss() * cl.sigU * 0.42;
+            w = cl.w + nebGauss() * cl.sigU * 0.5;
           } else if (roll < 0.63) {
-            comp = 3; // filament bands: many thin strands on the arms
-            var fArm = Math.random() < 0.5 ? 0 : 1;
-            var strand = Math.floor(Math.random() * 26);
-            r = NEB_R * (0.05 + 0.95 * Math.pow(Math.random(), 0.8));
-            var fTheta = nebArmTheta(r, fArm) +
-              (strand / 25 - 0.5) * 0.62 +
-              0.1 * Math.sin(Math.log(Math.max(0.05, r / NEB_R)) * 5 + strand * 1.9) +
-              nebGauss() * 0.028;
-            r *= 1 + nebGauss() * 0.03;
-            u = Math.cos(fTheta) * r;
-            v = Math.sin(fTheta) * r * NEB_FLAT + nebGauss() * NEB_R * 0.012;
-            w = nebGauss() * NEB_R * 0.035 *
-              (1.2 - 0.6 * Math.min(1, r / NEB_R));
+            comp = 3; // filament strands: many thin wavy threads
+            var strand = Math.floor(Math.random() * 34);
+            u = nebBandU(0.16);
+            var fOff = (hash1(strand * 7 + 1) * 2 - 1) * 0.88;
+            v = nebThick(u) * fOff
+              + Math.sin(u / NEB_R * (2.6 + hash1(strand * 3 + 2) * 2.2)
+                  + strand * 1.93) * nebThick(u) * 0.16
+              + nebGauss() * NEB_R * 0.008;
+            w = nebGauss() * nebThick(u) * 0.5;
           } else if (roll < 0.91) {
-            comp = 1; // woven main band: 13 braided strands
+            comp = 1; // woven main band: 13 strands braiding over/under
             var braid = Math.floor(Math.random() * 13);
-            var bArm = braid % 2;
-            r = NEB_R * (0.06 + 0.94 * Math.pow(Math.random(), 0.72));
-            var lr = Math.log(Math.max(0.04, r / (NEB_R * 0.13)));
-            var bTheta = nebArmTheta(r, bArm) +
-              (braid / 12 - 0.5) * 0.5 +
-              0.17 * Math.sin(lr * 3.4 + braid * Math.PI * 2 / 13) +
-              nebGauss() * 0.04;
-            r *= 1 + 0.035 * Math.sin(lr * 3.4 + braid * Math.PI * 2 / 13 + 1.57) +
-              nebGauss() * 0.035;
-            u = Math.cos(bTheta) * r;
-            v = Math.sin(bTheta) * r * NEB_FLAT + nebGauss() * NEB_R * 0.016;
-            w = nebGauss() * NEB_R * 0.04 *
-              (1.25 - 0.65 * Math.min(1, r / NEB_R));
+            u = nebBandU(0.2);
+            var weave = u / NEB_R * 2.35 + braid * Math.PI * 2 / 13;
+            v = Math.sin(weave) * nebThick(u) * 0.78
+              + nebGauss() * nebThick(u) * 0.2;
+            w = Math.cos(weave) * nebThick(u) * 0.55
+              + nebGauss() * nebThick(u) * 0.22;
           } else if (roll < 0.98) {
-            comp = 0; // core: one bright lens, long in U
-            u = nebGauss() * NEB_R * 0.13;
-            v = nebGauss() * NEB_R * NEB_FLAT * 0.13;
-            w = nebGauss() * NEB_R * 0.055;
-            r = Math.sqrt(u * u + (v / NEB_FLAT) * (v / NEB_FLAT));
+            comp = 0; // core: one bright lens, long along the band
+            u = nebGauss() * NEB_R * 0.24;
+            v = nebGauss() * NEB_R * 0.155;
+            w = nebGauss() * NEB_R * 0.09;
           } else {
-            comp = 4; // halo: sparse, wide, thick
-            r = NEB_R * (0.5 + 0.65 * Math.pow(Math.random(), 0.7));
-            var hTheta = Math.random() * Math.PI * 2;
-            u = Math.cos(hTheta) * r;
-            v = Math.sin(hTheta) * r * NEB_FLAT;
-            w = nebGauss() * NEB_R * 0.11;
+            comp = 4; // halo: sparse, wide above/below the band
+            u = nebBandU(0.14);
+            v = nebGauss() * NEB_R * 0.42;
+            w = nebGauss() * NEB_R * 0.16;
           }
-          // outer warp: rim bends in depth, one side toward us
-          var rim = Math.max(0, (r / NEB_R - 0.55) / 0.45);
-          w += 0.05 * NEB_R * rim * rim * (r > 0.001 ? u / r : 0);
+          // dark dust lane: carve a wavy rift through the band so
+          // strata stay separated instead of melting into one blob
+          if (comp === 1 || comp === 2 || comp === 3) {
+            var th = nebThick(u);
+            var lane = th * 0.2 * Math.sin(u / NEB_R * 3.1 + 1.2);
+            var laneHalf = th * (0.13 + 0.07 * Math.sin(u / NEB_R * 5.3));
+            var dvLane = v - lane;
+            if (Math.abs(dvLane) < laneHalf && Math.random() < 0.8) {
+              v = lane + (dvLane >= 0 ? 1 : -1) *
+                (laneHalf + Math.random() * th * 0.14);
+            }
+          }
+          var rNorm = u >= 0 ? u / (1.42 * NEB_R) : -u / (0.92 * NEB_R);
           u *= sc; v *= sc; w *= sc;
           arr[off]     = NEB_CORE.x + NEB_U.x * u + NEB_V.x * v + NEB_W.x * w;
           arr[off + 1] = NEB_CORE.y + NEB_U.y * u + NEB_V.y * v + NEB_W.y * w;
           arr[off + 2] = NEB_CORE.z + NEB_U.z * u + NEB_V.z * v + NEB_W.z * w;
           if (meta) {
             /* size tier: 0 small sharp / 1 medium / 2 large and
-               very faint (mist). Filaments and halo lean misty,
-               the core leans medium-bright. */
-            var mistP = comp === 3 ? 0.16 : comp === 4 ? 0.3 :
-                        comp === 2 ? 0.1 : comp === 1 ? 0.07 : 0.04;
-            var medP = comp === 0 ? 0.4 : 0.22;
+               very faint (mist). Mist is rare but huge, so a few
+               thousand overlapping discs read as fog, not blobs. */
+            var mistP = comp === 3 ? 0.07 : comp === 4 ? 0.12 :
+                        comp === 2 ? 0.05 : comp === 1 ? 0.035 : 0.02;
+            var medP = comp === 0 ? 0.45 : 0.2;
             var tierRoll = Math.random();
-            var du = u / (NEB_R * 0.26);
-            var dv = v / (NEB_R * NEB_FLAT * 0.26);
-            var dw = w / (NEB_R * 0.18);
+            var du = u / (NEB_R * 0.3);
+            var dv = v / (NEB_R * 0.16);
+            var dw = w / (NEB_R * 0.2);
             meta[moff] = comp;
             meta[moff + 1] = tierRoll < mistP ? 2 :
                              tierRoll < mistP + medP ? 1 : 0;
             meta[moff + 2] = Math.sqrt(du * du + dv * dv + dw * dw);
-            meta[moff + 3] = Math.min(1.15, r / NEB_R);
+            meta[moff + 3] = Math.min(1.15, rNorm);
           }
         }
         function nebulaPos(scale) {
@@ -5958,22 +5968,28 @@ three/build/three.module.js:
           nebulaInto(a, 0, scale);
           return a;
         }
-        /* Rotate a world nebula position inside the disc plane
-           (same transform the particle shader applies), for the
-           photo bubbles. Writes into out, returns it. */
+        /* Flow a world nebula position along the band (same transform
+           the particle shader applies), for the photo bubbles: stars
+           stream toward the tail, faster near the core and the
+           mid-plane, wrapping at the off-frame ends while their
+           thickness rescales to the local band profile. */
         var _nebLocal = new THREE.Vector3();
         function nebulaRotateInPlace(out, rot, breath) {
           _nebLocal.copy(out).sub(NEB_CORE);
           var lu = _nebLocal.dot(NEB_U) * breath;
-          var lv = _nebLocal.dot(NEB_V) * breath / NEB_FLAT;
+          var lv = _nebLocal.dot(NEB_V) * breath;
           var lw = _nebLocal.dot(NEB_W) * breath;
-          var nc = Math.cos(rot), ns = Math.sin(rot);
-          var ru = lu * nc - lv * ns;
-          var rv = (lu * ns + lv * nc) * NEB_FLAT;
+          var rN = lu >= 0 ? lu / (1.42 * NEB_R) : -lu / (0.92 * NEB_R);
+          var speedK = (1.55 - 1.05 * Math.pow(Math.min(1, rN), 0.65)) *
+            (1 - 0.35 * Math.min(1, Math.abs(lv) / (0.25 * NEB_R)));
+          var flow = -rot * 0.3 * NEB_R * speedK;
+          var spanMin = -0.92 * NEB_R, spanLen = 2.36 * NEB_R;
+          var nu = ((lu + flow - spanMin) % spanLen + spanLen) % spanLen + spanMin;
+          var k = Math.max(0.35, Math.min(2.2, nebThick(nu) / nebThick(lu)));
           out.copy(NEB_CORE)
-            .addScaledVector(NEB_U, ru)
-            .addScaledVector(NEB_V, rv)
-            .addScaledVector(NEB_W, lw);
+            .addScaledVector(NEB_U, nu)
+            .addScaledVector(NEB_V, lv * k)
+            .addScaledVector(NEB_W, lw * Math.sqrt(k));
           return out;
         }
 
@@ -6045,7 +6061,7 @@ three/build/three.module.js:
           uShockTime: shockTimeRef, uShockCenter: shockCenterRef, uShockHw: shockHwRef,
           uHeart: heartUniform, uCamAz: camAzUniform,
           uNebCore: nebCoreU, uNebU: nebUU, uNebV: nebVU, uNebW: nebWU,
-          uNebFlat: { value: NEB_FLAT },
+          uNebFlat: { value: NEB_FLAT }, uNebR: { value: NEB_R },
           uVortexCenter: vortexCenterU, uVortexStrength: vortexStrengthU,
           uVortexRadius: vortexRadiusU,
           uColorA: { value: cur.foliageA }, uColorB: { value: cur.foliageB },
@@ -6116,7 +6132,7 @@ three/build/three.module.js:
                   : 0.3 + 0.55 * Math.pow(Math.random(), 0.7));
                 y = treeY(t) + (Math.random() - 0.5) * 0.14;
                 pos[o3] = Math.cos(ang) * r; pos[o3 + 1] = y; pos[o3 + 2] = Math.sin(ang) * r;
-                nebulaInto(neb, o3, 0.85, nebMeta, o4);
+                nebulaInto(neb, o3, 0.97, nebMeta, o4);
                 delay[cursor] = t * 0.55 + Math.random() * 0.15;
                 size[cursor] = 1.7 + Math.random() * 1.2;
                 mixA[cursor] = Math.random() * 0.3;
@@ -6132,7 +6148,7 @@ three/build/three.module.js:
                 r = profileR(t) + 0.04 + sp * 0.12;
                 y = treeY(t) - sp * len;
                 pos[o3] = Math.cos(ang) * r; pos[o3 + 1] = y; pos[o3 + 2] = Math.sin(ang) * r;
-                nebulaInto(neb, o3, 1.05, nebMeta, o4);
+                nebulaInto(neb, o3, 1.02, nebMeta, o4);
                 delay[cursor] = t * 0.55 + 0.08 + Math.random() * 0.15;
                 size[cursor] = 1.75 + Math.random() * 1.25;
                 mixA[cursor] = 0.55 + Math.random() * 0.35;
@@ -6156,7 +6172,7 @@ three/build/three.module.js:
                   idx = Math.floor(Math.random() * 4);
                 }
                 pos[o3] = Math.cos(ang) * r; pos[o3 + 1] = y; pos[o3 + 2] = Math.sin(ang) * r;
-                nebulaInto(neb, o3, 0.92, nebMeta, o4);
+                nebulaInto(neb, o3, 0.98, nebMeta, o4);
                 delay[cursor] = t * 0.5 + 0.12 + Math.random() * 0.12;
                 size[cursor] = 2.6 + Math.random() * 1.5;
                 mixA[cursor] = idx / 3;
@@ -6171,7 +6187,7 @@ three/build/three.module.js:
                 pos[o3] = Math.cos(ang) * r;
                 pos[o3 + 1] = 0.03 + Math.random() * 0.025;
                 pos[o3 + 2] = Math.sin(ang) * r;
-                nebulaInto(neb, o3, 0.9, nebMeta, o4);
+                nebulaInto(neb, o3, 0.95, nebMeta, o4);
                 delay[cursor] = Math.random() * 0.35;
                 size[cursor] = 1.4 + Math.random() * 1.1;
                 mixA[cursor] = 0.8;
@@ -6275,7 +6291,7 @@ three/build/three.module.js:
               "uniform float uShockTime; uniform vec3 uShockCenter; uniform float uShockHw;",
               "uniform float uHeart; uniform float uCamAz;",
               "uniform vec3 uNebCore; uniform vec3 uNebU; uniform vec3 uNebV; uniform vec3 uNebW;",
-              "uniform float uNebFlat;",
+              "uniform float uNebFlat; uniform float uNebR;",
               "uniform vec3 uVortexCenter; uniform float uVortexStrength; uniform float uVortexRadius;",
               "uniform vec3 uColorA; uniform vec3 uColorB; uniform vec3 uStarColor;",
               "uniform vec3 uLight0; uniform vec3 uLight1; uniform vec3 uLight2; uniform vec3 uLight3;",
@@ -6348,17 +6364,26 @@ three/build/three.module.js:
               "  s = clamp(s, -0.04, 1.04) * morphAmt * mix(1.0, 0.12, skeleton);",
               "  float vortexBright = 1.0;",
               "  if (abs(s) > 0.0001) {",
-              // galaxy river: spin inside the U-V plane (un-flatten
-              // V, rotate, re-flatten) so stars wheel around the
-              // core while the diagonal silhouette stays, breathe.
-              // Differential rotation: inner stars turn faster
-              // than outer ones (factor from normalised radius).
+              // galaxy river: stars stream ALONG the band toward
+              // the tail (never wheel around the core, which would
+              // swing the band away). Differential flow: near the
+              // core and the mid-plane faster, halo and tail slow.
+              // Positions wrap at the off-frame ends and thickness
+              // rescales to the local profile, so the bulge and the
+              // slim tail keep their shape while the river flows.
               "    vec3 dp = aNebula - uNebCore;",
-              "    vec3 local = vec3(dot(dp, uNebU), dot(dp, uNebV) / uNebFlat, dot(dp, uNebW)) * uNebulaBreath;",
-              "    float diffK = mix(1.5, 0.6, pow(clamp(aNebMeta.w, 0.0, 1.0), 0.7));",
-              "    float nc = cos(uNebulaRot * diffK), ns = sin(uNebulaRot * diffK);",
-              "    local.xy = mat2(nc, -ns, ns, nc) * local.xy;",
-              "    local.y *= uNebFlat;",
+              "    vec3 local = vec3(dot(dp, uNebU), dot(dp, uNebV), dot(dp, uNebW)) * uNebulaBreath;",
+              "    float speedK = mix(1.55, 0.5, pow(clamp(aNebMeta.w, 0.0, 1.0), 0.65))",
+              "      * (1.0 - 0.35 * clamp(abs(local.y) / (0.25 * uNebR), 0.0, 1.0));",
+              "    float flow = -uNebulaRot * 0.3 * uNebR * speedK;",
+              "    float spanMin = -0.92 * uNebR;",
+              "    float nu = mod(local.x + flow - spanMin, 2.36 * uNebR) + spanMin;",
+              "    float thOld = 0.135 + 0.25 * exp(-pow(local.x / (0.38 * uNebR), 2.0))",
+              "      + 0.06 * exp(-pow((local.x - 0.62 * uNebR) / (0.55 * uNebR), 2.0));",
+              "    float thNew = 0.135 + 0.25 * exp(-pow(nu / (0.38 * uNebR), 2.0))",
+              "      + 0.06 * exp(-pow((nu - 0.62 * uNebR) / (0.55 * uNebR), 2.0));",
+              "    float thickK = clamp(thNew / thOld, 0.35, 2.2);",
+              "    local = vec3(nu, local.y * thickK, local.z * sqrt(thickK));",
               "    vec3 nebP = uNebCore + uNebU * local.x + uNebV * local.y + uNebW * local.z;",
               "    nebP += uNebW * sin(uTime * 0.3 + aSeed * 50.0) * 0.03;",
               "    vec3 mp = mix(p, nebP, s);",
@@ -6387,10 +6412,10 @@ three/build/three.module.js:
               "      float va = g * 2.1 * (0.75 + aSeed * 0.45);",
               "      float vac = cos(va), vas = sin(va);",
               "      vec2 vuv = mat2(vac, -vas, vas, vac) * vec2(vu, vv);",
-              "      float shrink = 1.0 - 0.58 * g;",
+              "      float shrink = 1.0 - 0.72 * g;",
               "      p = uVortexCenter + uNebU * (vuv.x * shrink)",
               "        + uNebV * (vuv.y * shrink) + uNebW * (vw * (1.0 - 0.35 * g));",
-              "      vortexBright = 1.0 + g * 0.45;",
+              "      vortexBright = 1.0 + g * 0.7;",
               "    }",
               "  }",
               "  alpha *= mix(1.0, 0.55, skeleton * clamp(uMorph, 0.0, 1.0));",
@@ -6399,8 +6424,8 @@ three/build/three.module.js:
               "  float airy = mode < 0.5 ? 0.92 : mode < 1.5 ? 0.7 : mode < 2.5 ? 0.75 : mode < 6.5 ? 0.95 : 1.0;",
               "  alpha *= mix(airy, 1.0, clamp(s, 0.0, 1.0));",
               // outer halo + rim feather out as scattered
-              "  float edgeFade = mix(1.0, 0.8, step(3.5, aNebMeta.x))",
-              "    * (1.0 - smoothstep(0.95, 1.15, aNebMeta.w) * 0.22);",
+              "  float edgeFade = mix(1.0, 0.75, step(3.5, aNebMeta.x))",
+              "    * (1.0 - smoothstep(0.9, 1.12, aNebMeta.w) * 0.5);",
               "  alpha *= mix(1.0, edgeFade, clamp(s, 0.0, 1.0));",
               // heart nebula (比心): tree particles gather into a heart
               // that always faces the camera (rotated by camera azimuth)
@@ -6462,8 +6487,17 @@ three/build/three.module.js:
               "  float isMist = step(1.5, tier);",
               "  float isMed = step(0.5, tier) * (1.0 - isMist);",
               "  float coreMix = exp(-aNebMeta.z * aNebMeta.z * 1.15) * clamp(s, 0.0, 1.0);",
-              "  col = mix(col, pow(col, vec3(0.55)) * 1.35, clamp(s, 0.0, 1.0) * 0.9);",
-              "  float wash = mix(0.06, 0.14, isMed) * clamp(s, 0.0, 1.0);",
+              "  col = mix(col, pow(col, vec3(0.62)) * 1.12, clamp(s, 0.0, 1.0) * 0.85);",
+              // strata colours: gold core / pink-gold braid / violet
+              // clumps / blue-white filaments / pale halo
+              "  float comp = aNebMeta.x;",
+              "  vec3 compTint = comp < 0.5 ? vec3(1.05, 0.7, 0.36)",
+              "    : comp < 1.5 ? vec3(1.02, 0.47, 0.58)",
+              "    : comp < 2.5 ? vec3(0.7, 0.5, 1.0)",
+              "    : comp < 3.5 ? vec3(0.4, 0.6, 1.08)",
+              "    : vec3(0.48, 0.6, 1.0);",
+              "  col = mix(col, compTint, clamp(s, 0.0, 1.0) * 0.8);",
+              "  float wash = mix(0.02, 0.05, isMed) * clamp(s, 0.0, 1.0);",
               "  wash += coreMix * (1.0 - wash) * 0.9;",
               "  col = mix(col, vec3(1.0, 0.72, 0.38), wash);",
               // brightness: +-16% twinkle, light breathing, disc waves + click pulse
@@ -6480,26 +6514,26 @@ three/build/three.module.js:
               "  col = mix(col, vec3(1.0, 0.42, 0.62), hMix * 0.5);",
               "  bright *= shockBright * (1.0 + 0.35 * hMix) * (1.0 + coreMix * 0.55);",
               "  bright *= mix(1.0, mix(1.0, 1.3, isMed), clamp(s, 0.0, 1.0));",
-              "  bright *= mix(1.0, 0.035, isMist * clamp(s, 0.0, 1.0));",
+              "  bright *= mix(1.0, 0.006, isMist * clamp(s, 0.0, 1.0));",
               "  bright *= mix(1.0, 1.45, step(aNebMeta.x, 0.5) * clamp(s, 0.0, 1.0));",
               // brightness layers: 70% normal 0.7-1.1, 25% bright
               // 1.2-2.0, 5% highlight 2.5-6 (clamped below)
               "  float layerRoll = fract(aSeed * 7.31);",
               "  float layerK = layerRoll < 0.7 ? mix(0.7, 1.1, layerRoll / 0.7)",
-              "    : layerRoll < 0.95 ? mix(1.2, 2.0, (layerRoll - 0.7) / 0.25)",
-              "    : mix(2.5, 6.0, (layerRoll - 0.95) / 0.05);",
+              "    : layerRoll < 0.95 ? mix(1.1, 1.7, (layerRoll - 0.7) / 0.25)",
+              "    : mix(2.0, 3.6, (layerRoll - 0.95) / 0.05);",
               "  bright *= mix(1.0, layerK, step(mode, 7.5));",
               "  bright *= vortexBright;",
               "  float gain = mode > 10.5 ? uStarGain : uGain * mix(1.0, uDensityComp, densityApply);",
               "  vIntensity = bright * gainScale * gain * alpha * (1.0 + 0.55 * s);",
               // brightness cap as scattered: high enough for a big
               // white-gold core, still capped so arms keep colour
-              "  float nebCap = mix(1.0, 1.35, isMed) + coreMix * 0.5 + step(0.95, layerRoll) * 1.4;",
+              "  float nebCap = mix(0.62, 0.85, isMed) + coreMix * 0.65 + step(0.95, layerRoll) * 1.0;",
               "  vIntensity = mix(vIntensity, min(vIntensity, nebCap), clamp(s, 0.0, 1.0));",
               // scattered: hundreds of thousands of points stack per
               // pixel, so each one stays dim and the density itself
               // makes the disc glow; the core saturates by stacking
-              "  vIntensity *= mix(mix(1.0, 1.25, clamp(s, 0.0, 1.0)), 1.0, hMix);",
+              "  vIntensity *= mix(mix(1.0, 0.58, clamp(s, 0.0, 1.0)), 1.0, hMix);",
               // same stacking logic while the intro disc gathers
               "  if (isTree || mode < 7.5) vIntensity *= mix(0.65, 1.0, e);",
               "  vIntensity = min(vIntensity, 3.2);",
@@ -6507,7 +6541,8 @@ three/build/three.module.js:
               "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
               "  gl_Position = projectionMatrix * mv;",
               "  float introSize = (mode > 7.5 && mode < 10.5) ? 1.0 : (0.55 + 0.45 * e);",
-              "  float tierSize = mix(1.3, 1.9, isMed) + isMist * 1.45;",
+              "  float tierSize = mix(1.6, 2.3, isMed);",
+              "  if (isMist > 0.5) tierSize = 6.0 + fract(aSeed * 5.37) * 7.0;",
               "  float layerSize = mix(1.0, tierSize, clamp(s, 0.0, 1.0));",
               "  float psize = aSize * introSize * (1.0 + 0.25 * s) * layerSize;",
               "  if (mode > 9.5 && mode < 10.5) psize *= 1.0 - aMix * 0.6;",
@@ -6611,8 +6646,8 @@ three/build/three.module.js:
         // scattered: the top star floats just above the nebula core
         var nebScaleK = Math.max(0.55, Math.min(1, NEB_R / 10));
         var STAR_FAR = NEB_CORE.clone()
-          .addScaledVector(NEB_V, 1.55 * nebScaleK + 0.35)
-          .addScaledVector(NEB_U, 0.35)
+          .addScaledVector(NEB_V, 1.3 * nebScaleK + 0.3)
+          .addScaledVector(NEB_U, 0.55 * nebScaleK)
           .addScaledVector(NEB_W, 0.55);
         var starTrailMat = null;
         var starTrailUniforms = null;
@@ -6760,6 +6795,7 @@ three/build/three.module.js:
               blending: THREE.AdditiveBlending, depthWrite: false
             }));
             sp.material.color.setRGB(1.05, 0.7, 0.36);
+            sp.material.rotation = NEB_TILT;
             sp.scale.set(sx, sy, 1);
             sp.position.copy(NEB_CORE).addScaledVector(NEB_W, 0.25);
             sp.renderOrder = 3;
@@ -6768,8 +6804,8 @@ three/build/three.module.js:
             scene.add(sp);
             return sp;
           }
-          coreLens = coreSprite(3.0 * nebScaleK + 0.5, 1.8 * nebScaleK + 0.35, 0.3);
-          coreHalo = coreSprite(5.6 * nebScaleK + 1.0, 2.6 * nebScaleK + 0.6, 0.18);
+          coreLens = coreSprite(4.4 * nebScaleK + 0.6, 1.7 * nebScaleK + 0.3, 0.16);
+          coreHalo = coreSprite(8.6 * nebScaleK + 1.2, 3.0 * nebScaleK + 0.5, 0.07);
         })();
 
         /* No trunk, no stand, no props: the tree floats on its
@@ -6808,6 +6844,8 @@ three/build/three.module.js:
             })
           );
           pool.material.color.setRGB(0.8, 0.64, 0.44);
+          pool.material.userData.crestK = 0.24;
+          backdropMats.push(pool.material);
           pool.rotation.x = -Math.PI / 2; pool.position.y = 0.02; pool.renderOrder = 1;
           pool.scale.set(1.06, 0.66, 1); // elliptical light pool
           scene.add(pool);
@@ -6828,7 +6866,9 @@ three/build/three.module.js:
               blending: THREE.AdditiveBlending, depthWrite: false
             });
             lineMat.color.copy(cur.star).multiplyScalar(0.85);
+            lineMat.userData.crestK = cfg[1];
             accentMats.push(lineMat);
+            backdropMats.push(lineMat);
             var loop = new THREE.Line(lineGeo, lineMat);
             loop.renderOrder = 1;
             groundOrbit.add(loop);
@@ -6847,6 +6887,8 @@ three/build/three.module.js:
             sizeAttenuation: true
           });
           dotMat.color.setRGB(1.05, 0.82, 0.45);
+          dotMat.userData.crestK = 0.32;
+          backdropMats.push(dotMat);
           var dots = new THREE.Points(dotGeo, dotMat);
           dots.renderOrder = 1;
           groundOrbit.add(dots);
@@ -6859,7 +6901,9 @@ three/build/three.module.js:
               blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
             });
             ringMat.color.copy(cur.star).multiplyScalar(0.9);
+            ringMat.userData.crestK = 0.15;
             accentMats.push(ringMat);
+            backdropMats.push(ringMat);
             var ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.015, r + 0.015, 96), ringMat);
             ring.rotation.x = -Math.PI / 2;
             ring.position.y = 0.035;
@@ -8094,8 +8138,8 @@ three/build/three.module.js:
           // scattered: clicking the band itself gathers it back
           var bandHit = false;
           if (nebulaScattered()) {
-            var pA = NEB_CORE.clone().addScaledVector(NEB_U, -NEB_R * 0.8).project(camera);
-            var pB = NEB_CORE.clone().addScaledVector(NEB_U, NEB_R * 0.8).project(camera);
+            var pA = NEB_CORE.clone().addScaledVector(NEB_U, -NEB_R * 0.85).project(camera);
+            var pB = NEB_CORE.clone().addScaledVector(NEB_U, NEB_R * 1.3).project(camera);
             var ax = (pA.x * 0.5 + 0.5) * window.innerWidth;
             var ay = (-pA.y * 0.5 + 0.5) * window.innerHeight;
             var bx = (pB.x * 0.5 + 0.5) * window.innerWidth;
@@ -8350,15 +8394,15 @@ three/build/three.module.js:
           };
         }
         function nebulaSlot(i, total) {
-          // photo bubbles ring the star disc on its ellipse,
-          // golden-angle spaced at stratified radii, clear of the
-          // bright core, a little depth in W so they never line up
+          // photo bubbles strung along the star river, alternating
+          // banks just outside the bright band, clear of the core
           var frac = (i + 0.5) / Math.max(1, total);
-          var slotAng = i * 2.39996 + 0.9;
-          var slotR = NEB_R * (0.4 + 0.42 * ((frac * 2.618) % 1));
-          var u = Math.cos(slotAng) * slotR;
-          var v = Math.sin(slotAng) * slotR * NEB_FLAT;
-          var w = (hash1(i * 41 + 3) - 0.5) * 1.6 + 0.5;
+          var u = (nebPortrait ? -0.45 + 1.45 * ((frac * 2.618) % 1)
+                               : -0.62 + 1.85 * ((frac * 2.618) % 1)) * NEB_R;
+          if (Math.abs(u) < NEB_R * 0.3) u += (u >= 0 ? 1 : -1) * NEB_R * 0.34;
+          var side = i % 2 === 0 ? 1 : -1;
+          var v = side * (nebThick(u) * 1.05 + 0.35 + hash1(i * 41 + 3) * 0.5);
+          var w = (hash1(i * 43 + 5) - 0.5) * 1.4 + 0.6;
           return NEB_CORE.clone()
             .addScaledVector(NEB_U, u)
             .addScaledVector(NEB_V, v)
@@ -10971,7 +11015,7 @@ three/build/three.module.js:
           time: 0, fold: 0, foldStart: 0, folding: false,
           wish: 0, wishHold: 0, spread: 0, timers: []
         };
-        var GAL_STARS = 90000;
+        var GAL_STARS = 130000;
         var galGeo = null;
         var galUniforms = {
           uTime: elapsedRef, uPointScale: pointScaleRef,
@@ -10980,9 +11024,11 @@ three/build/three.module.js:
           uOpacity: { value: 0 },
           uCore: { value: NEB_CORE },
           uU: { value: NEB_U }, uV: { value: NEB_V }, uW: { value: NEB_W },
-          uFlat: { value: NEB_FLAT }
+          uFlat: { value: NEB_FLAT }, uNebR: { value: NEB_R },
+          uGather: { value: 0 }, uGatherCenter: { value: NEB_CORE.clone() }
         };
         (function buildGalaxy() {
+          if (!document.getElementById("formGroup")) return; // merged: same particles morph tree<->river
           var pos = new Float32Array(GAL_STARS * 3);
           var scatter = new Float32Array(GAL_STARS * 3);
           var col = new Float32Array(GAL_STARS * 3);
@@ -11006,9 +11052,9 @@ three/build/three.module.js:
                        comp === 3 ? palette.filament : palette.halo;
             if (Math.random() < 0.22) base = palette.gold;
             else if (Math.random() < 0.14) base = palette.white;
-            var lum = comp === 0 ? 1.4 :
-                      tier === 2 ? 0.55 :
-                      0.8 + Math.random() * 0.7;
+            var lum = comp === 0 ? 1.35 :
+                      tier === 2 ? 0.5 :
+                      0.75 + Math.random() * 0.65;
             col[n * 3] = base[0] * lum;
             col[n * 3 + 1] = base[1] * lum;
             col[n * 3 + 2] = base[2] * lum;
@@ -11047,19 +11093,27 @@ three/build/three.module.js:
               "attribute vec3 aScatter; attribute vec3 aColor; attribute vec4 aData;",
               "uniform float uTime; uniform float uPointScale;",
               "uniform float uFold; uniform float uSpread; uniform float uWish;",
-              "uniform float uSpin; uniform float uOpacity; uniform float uFlat;",
+              "uniform float uSpin; uniform float uOpacity; uniform float uFlat; uniform float uNebR;",
+              "uniform float uGather; uniform vec3 uGatherCenter;",
               "uniform vec3 uCore; uniform vec3 uU; uniform vec3 uV; uniform vec3 uW;",
               "varying vec3 vColor; varying float vAlpha;",
               "void main(){",
               "  float rNorm = aData.x; float tier = aData.y; float seed = aData.z;",
-              // differential rotation inside the disc plane
+              // differential flow along the band toward the tail,
+              // wrapping at the off-frame ends (same as classic)
               "  vec3 dp = position - uCore;",
-              "  vec3 local = vec3(dot(dp, uU), dot(dp, uV) / uFlat, dot(dp, uW));",
-              "  float diffK = mix(1.5, 0.6, pow(clamp(rNorm, 0.0, 1.0), 0.7));",
-              "  float ang = -uSpin * diffK;",
-              "  float nc = cos(ang), ns = sin(ang);",
-              "  local.xy = mat2(nc, -ns, ns, nc) * local.xy;",
-              "  local.y *= uFlat;",
+              "  vec3 local = vec3(dot(dp, uU), dot(dp, uV), dot(dp, uW));",
+              "  float speedK = mix(1.55, 0.5, pow(clamp(rNorm, 0.0, 1.0), 0.65))",
+              "    * (1.0 - 0.35 * clamp(abs(local.y) / (0.25 * uNebR), 0.0, 1.0));",
+              "  float flow = uSpin * 0.3 * uNebR * speedK;",
+              "  float spanMin = -0.92 * uNebR;",
+              "  float nu = mod(local.x + flow - spanMin, 2.36 * uNebR) + spanMin;",
+              "  float thOld = 0.135 + 0.25 * exp(-pow(local.x / (0.38 * uNebR), 2.0))",
+              "    + 0.06 * exp(-pow((local.x - 0.62 * uNebR) / (0.55 * uNebR), 2.0));",
+              "  float thNew = 0.135 + 0.25 * exp(-pow(nu / (0.38 * uNebR), 2.0))",
+              "    + 0.06 * exp(-pow((nu - 0.62 * uNebR) / (0.55 * uNebR), 2.0));",
+              "  float thickK = clamp(thNew / thOld, 0.35, 2.2);",
+              "  local = vec3(nu, local.y * thickK, local.z * sqrt(thickK));",
               "  vec3 gal = uCore + uU * local.x + uV * local.y + uW * local.z;",
               "  gal += uW * sin(uTime * 0.3 + seed * 50.0) * 0.03;",
               // gesture spread widens the river
@@ -11073,6 +11127,10 @@ three/build/three.module.js:
               // wish / heart: gather toward the core
               "  float wk = uWish * 0.82 * (0.55 + seed * 0.45);",
               "  p = mix(p, uCore, wk);",
+              // long-press anywhere: nearby stars gather to the finger
+              "  float gDist = length(p - uGatherCenter) / (0.55 * uNebR);",
+              "  float gk = uGather * exp(-gDist * gDist * 1.1) * 0.78;",
+              "  p = mix(p, uGatherCenter, gk);",
               "  float isMist = step(1.5, tier);",
               "  float isMed = step(0.5, tier) * (1.0 - isMist);",
               "  float tw = 0.85 + 0.3 * sin(uTime * (1.2 + seed * 2.4) + seed * 80.0);",
@@ -11081,11 +11139,13 @@ three/build/three.module.js:
               "    : layerRoll < 0.95 ? mix(1.2, 2.0, (layerRoll - 0.7) / 0.25)",
               "    : mix(2.5, 6.0, (layerRoll - 0.95) / 0.05);",
               "  vColor = min(aColor * tw * layerK, vec3(3.2));",
-              "  vAlpha = uOpacity * mix(1.0, 0.025, isMist)",
-              "         * (1.0 - smoothstep(0.98, 1.16, rNorm) * 0.35);",
+              "  vAlpha = uOpacity * mix(0.8, 0.013, isMist)",
+              "         * (1.0 - smoothstep(0.82, 1.08, rNorm) * 0.55)",
+              "         * (1.0 + uGather * exp(-gDist * gDist * 1.1) * 0.7);",
               "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
               "  gl_Position = projectionMatrix * mv;",
-              "  float tierSize = mix(2.7, 4.0, isMed) + isMist * 1.0;",
+              "  float tierSize = mix(2.3, 3.4, isMed);",
+              "  if (isMist > 0.5) tierSize = 15.0 + fract(seed * 5.37) * 17.0;",
               "  float psize = tierSize * (0.8 + seed * 0.5)",
               "              * mix(0.7, 1.0, uFold) * (1.0 + uWish * 0.4);",
               "  gl_PointSize = clamp(psize * uPointScale * (10.0 / max(1.0, -mv.z)), 1.0, 42.0);",
@@ -11119,12 +11179,14 @@ three/build/three.module.js:
         /* core glow: lens + wide halo, billboarded */
         var galCoreGlow = [];
         (function buildGalaxyCore() {
-          [[2.6, 1.5, 0.26], [4.8, 2.2, 0.14]].forEach(function (cfg) {
+          if (!document.getElementById("formGroup")) return;
+          [[4.4, 1.7, 0.2], [8.6, 3.0, 0.09]].forEach(function (cfg) {
             var sp = new THREE.Sprite(new THREE.SpriteMaterial({
               map: glowTex, transparent: true, opacity: 0,
               blending: THREE.AdditiveBlending, depthWrite: false
             }));
             sp.material.color.setRGB(1.05, 0.72, 0.4);
+            sp.material.rotation = NEB_TILT;
             sp.scale.set(cfg[0], cfg[1], 1);
             sp.position.copy(NEB_CORE).addScaledVector(NEB_W, 0.25);
             sp.renderOrder = 3;
@@ -11136,6 +11198,7 @@ three/build/three.module.js:
         })();
         /* distant silver starfield for the deep-blue sky */
         (function buildGalaxySky() {
+          if (!document.getElementById("formGroup")) return;
           var n = 1800, pos = new Float32Array(n * 3);
           for (var i = 0; i < n; i++) {
             var th = Math.random() * Math.PI * 2;
@@ -11159,7 +11222,7 @@ three/build/three.module.js:
         function updateOrrery(dt) {
           if (state.spinOn && !reducedMotion) {
             orrery.time += dt;
-            galUniforms.uSpin.value += dt * 0.03;
+            galUniforms.uSpin.value += dt * 0.012;
           }
           if (orrery.folding) {
             var fp = Math.min(1, (performance.now() - orrery.foldStart) / 2800);
@@ -11169,6 +11232,11 @@ three/build/three.module.js:
           var wishGoal = Math.max(orrery.wishHold, state.heart);
           orrery.wish += (wishGoal - orrery.wish) * (1 - Math.exp(-dt * 2.2));
           orrery.spread += (state.morph - orrery.spread) * (1 - Math.exp(-dt * 3));
+          var gatherGoal = orrery.gatherHold ? 1 : 0;
+          orrery.gather = (orrery.gather || 0) +
+            (gatherGoal - (orrery.gather || 0)) *
+            (1 - Math.exp(-dt * (gatherGoal ? 3.2 : 1.8)));
+          galUniforms.uGather.value = orrery.gather * orrery.fold;
           galUniforms.uFold.value = orrery.fold;
           galUniforms.uWish.value = orrery.wish;
           galUniforms.uSpread.value = orrery.spread;
@@ -11213,7 +11281,7 @@ three/build/three.module.js:
           }
           // clicking the galaxy band itself bursts along the river
           var pA = NEB_CORE.clone().addScaledVector(NEB_U, -NEB_R * 0.85).project(camera);
-          var pB = NEB_CORE.clone().addScaledVector(NEB_U, NEB_R * 0.85).project(camera);
+          var pB = NEB_CORE.clone().addScaledVector(NEB_U, NEB_R * 1.3).project(camera);
           var ax = (pA.x * 0.5 + 0.5) * window.innerWidth;
           var ay = (-pA.y * 0.5 + 0.5) * window.innerHeight;
           var bx = (pB.x * 0.5 + 0.5) * window.innerWidth;
@@ -11226,7 +11294,7 @@ three/build/three.module.js:
           var dBand = Math.hypot(e.clientX - px, e.clientY - py);
           if (dBand < Math.min(window.innerWidth, window.innerHeight) * 0.17) {
             var at = NEB_CORE.clone()
-              .addScaledVector(NEB_U, (tt - 0.5) * 2 * NEB_R * 0.85)
+              .addScaledVector(NEB_U, (-0.85 + tt * 2.15) * NEB_R)
               .addScaledVector(NEB_W, 0.4);
             triggerBurst(at, false, 0.18);
             return;
@@ -11250,18 +11318,58 @@ three/build/three.module.js:
           });
         }
         var polarisPressTimer = null;
+        var gatherPress = { down: false, x: 0, y: 0, timer: null };
+        function gatherPointAt(clientX, clientY) {
+          var ndc = new THREE.Vector2(
+            (clientX / window.innerWidth) * 2 - 1,
+            -(clientY / window.innerHeight) * 2 + 1);
+          var ray = new THREE.Raycaster();
+          ray.setFromCamera(ndc, camera);
+          var plane = new THREE.Plane();
+          var normal = new THREE.Vector3();
+          camera.getWorldDirection(normal);
+          plane.setFromNormalAndCoplanarPoint(normal, NEB_CORE);
+          var hit = new THREE.Vector3();
+          if (ray.ray.intersectPlane(plane, hit)) {
+            galUniforms.uGatherCenter.value.copy(hit);
+          }
+        }
         renderer.domElement.addEventListener("pointerdown", function (e) {
           if (formMode !== "orrery") return;
           var pp = polarisScreen();
-          if (Math.hypot(e.clientX - pp[0], e.clientY - pp[1]) > 88) return;
-          if (polarisPressTimer) clearTimeout(polarisPressTimer);
-          polarisPressTimer = setTimeout(function () {
-            orrery.wishHold = 1;
-            triggerBurst(POLARIS.clone(), false, 0.3);
-          }, 550);
+          if (Math.hypot(e.clientX - pp[0], e.clientY - pp[1]) <= 88) {
+            if (polarisPressTimer) clearTimeout(polarisPressTimer);
+            polarisPressTimer = setTimeout(function () {
+              orrery.wishHold = 1;
+              triggerBurst(POLARIS.clone(), false, 0.3);
+            }, 550);
+          }
+          // long-press anywhere else: stars gather to the finger
+          gatherPress.down = true;
+          gatherPress.x = e.clientX; gatherPress.y = e.clientY;
+          if (gatherPress.timer) clearTimeout(gatherPress.timer);
+          gatherPress.timer = setTimeout(function () {
+            if (!gatherPress.down) return;
+            gatherPointAt(gatherPress.x, gatherPress.y);
+            orrery.gatherHold = 1;
+          }, 240);
+        });
+        renderer.domElement.addEventListener("pointermove", function (e) {
+          if (formMode !== "orrery" || !gatherPress.down) return;
+          if (Math.hypot(e.clientX - gatherPress.x,
+                         e.clientY - gatherPress.y) > 14 &&
+              !orrery.gatherHold) {
+            if (gatherPress.timer) {
+              clearTimeout(gatherPress.timer); gatherPress.timer = null;
+            }
+          }
+          if (orrery.gatherHold) gatherPointAt(e.clientX, e.clientY);
         });
         function endPolarisPress() {
           if (polarisPressTimer) { clearTimeout(polarisPressTimer); polarisPressTimer = null; }
+          if (gatherPress.timer) { clearTimeout(gatherPress.timer); gatherPress.timer = null; }
+          gatherPress.down = false;
+          orrery.gatherHold = 0; // release: stars drift back to the river
           if (orrery.wishHold) {
             setTimeout(function () { orrery.wishHold = 0; }, 900);
           }
@@ -11318,7 +11426,8 @@ three/build/three.module.js:
           syncMorphBtn();
           updateStageGuide(true);
         }
-        document.getElementById("formGroup").addEventListener("click", function (e) {
+        var formGroupEl = document.getElementById("formGroup");
+        if (formGroupEl) formGroupEl.addEventListener("click", function (e) {
           var btn = e.target.closest("[data-form]");
           if (btn) setForm(btn.dataset.form);
         });
@@ -11406,7 +11515,7 @@ three/build/three.module.js:
             // breathing +-1.5% on a 5s period
             if (!nebulaDragging) {
               var idleSpin = reducedMotion ? 0
-              : -0.035 * Math.max(state.morph, 1 - state.intro);
+              : -0.014 * Math.max(state.morph, 1 - state.intro);
               nebulaRotUniform.value += dt * (idleSpin + nebulaVel * state.morph);
               nebulaVel *= Math.exp(-dt / 1.4);
               if (Math.abs(nebulaVel) < 0.0004) nebulaVel = 0;
@@ -11464,7 +11573,7 @@ three/build/three.module.js:
             garlandMats.forEach(function (m) { m.opacity = garlandOpacity; });
             // scattered disc owns the whole frame: the snowfield,
             // ridges and pines sink away so no horizon cuts the disc
-            var backdropK = 1 - Math.max(state.morph, 1 - state.intro) * 0.9;
+            var backdropK = 1 - Math.max(state.morph, 1 - state.intro) * 0.97;
             backdropMats.forEach(function (m) {
               m.opacity = backdropK * (m.userData.crestK || 1);
             });
